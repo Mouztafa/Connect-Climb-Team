@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Connect & Climb: Team Structure</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --primary: #2c3e50;
+            --accent: #3498db;
+            --gold: #f1c40f;
+            --green: #27ae60;
+            --bg: #f0f2f5;
+            --white: #ffffff;
+            --shadow: 0 4px 12px rgba(0,0,0,0.08);
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg);
+            margin: 0;
+            padding: 0;
+            color: #333;
+        }
+
+        /* --- LAYOUT WRAPPER --- */
+        .app-container {
+            display: grid;
+            grid-template-columns: 280px 1fr;
+            min-height: 100vh;
+        }
+
+        /* --- SIDEBAR --- */
+        .sidebar {
+            background-color: var(--white);
+            padding: 30px 20px;
+            border-right: 1px solid #ddd;
+            display: flex;
+            flex-direction: column;
+            gap: 25px;
+            position: sticky;
+            top: 0;
+            height: 100vh;
+            overflow-y: auto;
+            z-index: 10;
+        }
+
+        .brand {
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: var(--primary);
+            border-bottom: 2px solid var(--accent);
+            padding-bottom: 15px;
+            margin-bottom: 10px;
+        }
+
+        .brand span { color: var(--accent); }
+
+        .stat-box {
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 15px;
+            border: 1px solid #eee;
+        }
+        .stat-box h3 { margin: 0 0 10px 0; font-size: 0.9rem; color: #7f8c8d; text-transform: uppercase; }
+        .stat-row { display: flex; justify-content: space-between; font-size: 0.9rem; margin-bottom: 8px; }
+
+        /* --- MAIN CONTENT --- */
+        .main-content {
+            padding: 40px;
+            overflow-y: auto;
+        }
+
+        .page-header { margin-bottom: 30px; }
+        .page-header h1 { margin: 0; font-size: 2rem; color: var(--primary); }
+        .page-header p { margin: 5px 0 0; color: #666; }
+
+        /* --- LAYOUT SECTIONS --- */
+        /* Row 1: 2 People */
+        .leadership-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr; /* Exactly 2 columns */
+            gap: 25px;
+            margin-bottom: 25px;
+        }
+
+        /* Row 2: 3 People */
+        .members-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr; /* Exactly 3 columns */
+            gap: 25px;
+        }
+
+        /* --- CARD STYLES --- */
+        .card {
+            background: var(--white);
+            border-radius: 16px;
+            padding: 25px;
+            box-shadow: var(--shadow);
+            border-top: 5px solid var(--accent);
+            transition: transform 0.2s ease;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            height: 100%;
+        }
+        .card:hover { transform: translateY(-5px); }
+
+        .card.leader {
+            border-top-color: var(--gold);
+            background: linear-gradient(to bottom, #fff, #fffcf0);
+        }
+
+        .avatar {
+            width: 90px;
+            height: 90px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 4px solid #e3f2fd;
+            margin-bottom: 15px;
+        }
+        .leader .avatar { border-color: #fef9e7; width: 110px; height: 110px; }
+
+        .role-pill {
+            background: #e3f2fd;
+            color: var(--accent);
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.7rem;
+            font-weight: bold;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+        }
+        .leader .role-pill { background: #fcf3cf; color: #d35400; }
+
+        .card h2 { margin: 5px 0; color: var(--primary); font-size: 1.3rem; }
+        .card h3 { margin: 0 0 15px 0; font-size: 0.85rem; color: #7f8c8d; font-weight: normal; }
+
+        .task-list {
+            list-style: none;
+            padding: 0;
+            margin: 0 0 15px 0;
+            width: 100%;
+            text-align: left;
+            flex-grow: 1;
+        }
+
+        .task-list li {
+            padding: 8px 0;
+            border-bottom: 1px solid #f1f1f1;
+            font-size: 0.85rem;
+            display: flex;
+            gap: 8px;
+        }
+        .task-list li::before {
+            content: "•";
+            color: var(--accent);
+            font-weight: bold;
+        }
+
+        .tags { display: flex; gap: 5px; flex-wrap: wrap; justify-content: center; margin-top: auto; }
+        .tag { font-size: 0.65rem; padding: 3px 8px; border-radius: 4px; font-weight: 600; background: #eee; color: #555; }
+        .tag.blue { background: #d6eaf8; color: #21618c; }
+        .tag.green { background: #d5f5e3; color: #196f3d; }
+        .tag.orange { background: #fad7a0; color: #935116; }
+
+        /* --- MOBILE OPTIMIZATION --- */
+        @media (max-width: 1100px) {
+            /* If screen is medium, allow 3-column row to break */
+            .members-grid { grid-template-columns: 1fr 1fr; }
+        }
+
+        @media (max-width: 900px) {
+            .app-container { display: block; }
+            .sidebar { 
+                height: auto; 
+                position: relative; 
+                flex-direction: row; 
+                overflow-x: auto; 
+                padding: 15px; 
+                border-right: none;
+                border-bottom: 1px solid #ddd;
+            }
+            .brand { display: none; }
+            .stat-box { min-width: 220px; flex-shrink: 0; }
+            
+            /* Stack everything vertically on mobile */
+            .leadership-grid, .members-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="app-container">
+        
+        <aside class="sidebar">
+            <div class="brand">Connect <span>& Climb</span></div>
+            
+            <div class="stat-box" style="text-align: center;">
+                <h3>Effort Distribution</h3>
+                <div style="height: 150px; position: relative;">
+                    <canvas id="effortChart"></canvas>
+                </div>
+            </div>
+
+            <div class="stat-box">
+                <h3>Project Pillars</h3>
+                <div class="stat-row"><span>Research</span><strong>100%</strong></div>
+                <div class="stat-row"><span>Design</span><strong>100%</strong></div>
+                <div class="stat-row"><span>Implementation</span><strong>100%</strong></div>
+                <div class="stat-row"><span>Presentation</span><strong>100%</strong></div>
+            </div>
+        </aside>
+
+        <main class="main-content">
+            
+            <div class="page-header">
+                <h1>Contribution Statement</h1>
+                <p>Team Roles & Responsibilities • December 2025</p>
+            </div>
+
+            <div class="leadership-grid">
+                
+                <div class="card leader">
+                    <span class="role-pill">⭐ Team Coordinator</span>
+                    <img src="images/M.jpg" alt="Moustafa" class="avatar">
+                    <h2>Moustafa</h2>
+                    <h3>Project Coordinator & Delivery</h3>
+                    <ul class="task-list">
+                        <li><strong>Coordination:</strong> Managed timeline & assignments.</li>
+                        <li><strong>Tech:</strong> Lead Dashboard logic & implementation.</li>
+                        <li><strong>Speaker:</strong> Delivered Evaluation & Q&A.</li>
+                    </ul>
+                    <div class="tags">
+                        <span class="tag orange">Coordinator</span>
+                        <span class="tag blue">Tech Lead</span>
+                        <span class="tag green">Speaker</span>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <span class="role-pill">Research Lead</span>
+                    <img src="images/f.jpg" alt="Farah" class="avatar">
+                    <h2>Farah</h2>
+                    <h3>Introduction & Theory</h3>
+                    <ul class="task-list">
+                        <li><strong>Concept:</strong> Created "Connect. Adapt. Lead." slogan.</li>
+                        <li><strong>Theory:</strong> Mapped Organizational Behavior layers.</li>
+                        <li><strong>Speaker:</strong> Presented Intro & "The Problem".</li>
+                    </ul>
+                    <div class="tags">
+                        <span class="tag blue">Research</span>
+                        <span class="tag green">Intro Speaker</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="members-grid">
+                
+                <div class="card">
+                    <span class="role-pill">Design Phase 1</span>
+                    <img src="images/a.jpg" alt="Ahmed Fathy" class="avatar">
+                    <h2>Ahmed Fathy</h2>
+                    <h3>The Foundation</h3>
+                    <ul class="task-list">
+                        <li><strong>Design:</strong> Week 1 Agenda (Culture, Ethics).</li>
+                        <li><strong>Impl:</strong> Emotional Intelligence module.</li>
+                        <li><strong>Speaker:</strong> Presented Phase 1.</li>
+                    </ul>
+                    <div class="tags">
+                        <span class="tag blue">Curriculum</span>
+                        <span class="tag green">Speaker</span>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <span class="role-pill">Design Phase 2</span>
+                    <img src="images/s.jpg" alt="Shaymaa" class="avatar">
+                    <h2>Shaymaa</h2>
+                    <h3>The Execution</h3>
+                    <ul class="task-list">
+                        <li><strong>Design:</strong> Week 2 Agenda (Telecom Focus).</li>
+                        <li><strong>Impl:</strong> Productivity (Eisenhower Matrix).</li>
+                        <li><strong>Speaker:</strong> Presented Phase 2.</li>
+                    </ul>
+                    <div class="tags">
+                        <span class="tag blue">Curriculum</span>
+                        <span class="tag green">Speaker</span>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <span class="role-pill">Strategy</span>
+                    <img src="images/al.jpg" alt="Alaa Ali" class="avatar">
+                    <h2>Alaa Ali</h2>
+                    <h3>Frameworks</h3>
+                    <ul class="task-list">
+                        <li><strong>Tools:</strong> Created TEEL & Minutes guides.</li>
+                        <li><strong>Impl:</strong> Designed Mentorship logic.</li>
+                        <li><strong>Speaker:</strong> Presented Frameworks.</li>
+                    </ul>
+                    <div class="tags">
+                        <span class="tag blue">Tools</span>
+                        <span class="tag green">Speaker</span>
+                    </div>
+                </div>
+                
+            </div>
+        </main>
+    </div>
+
+    <script>
+        const ctx = document.getElementById('effortChart').getContext('2d');
+        const effortChart = new Chart(ctx, {
+            type: 'doughnut',
+            data: {
+                labels: ['Lead', 'Research', 'Design', 'Strategy', 'Tech'],
+                datasets: [{
+                    data: [20, 20, 20, 20, 20],
+                    backgroundColor: ['#f1c40f', '#3498db', '#e74c3c', '#9b59b6', '#2ecc71'],
+                    borderWidth: 0
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                layout: { padding: 10 }
+            }
+        });
+    </script>
+</body>
+</html>
